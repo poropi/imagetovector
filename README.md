@@ -4,6 +4,19 @@ PNG などのラスター画像を **SVG ベクター画像** に変換する、
 
 線画・ロゴ向けの「線画モード」と、写真・イラスト向けの「カラーモード」の両方に対応し、変換結果をリアルタイムでプレビューしながらパラメータを調整できます。
 
+## ダウンロード（ビルド済み実行ファイル）
+
+最新版は [Releases](https://github.com/poropi/imagetovector/releases) からダウンロードできます。
+
+- **macOS**: `imagetovector-macos.zip` を解凍し `imagetovector.app` を実行
+  - 署名なしのため、初回は `imagetovector.app` を右クリック →「開く」で起動してください。
+    （またはターミナルで `xattr -dr com.apple.quarantine imagetovector.app`）
+- **Windows**: `imagetovector-windows.zip` を解凍し `imagetovector.exe` を実行
+  - 同梱の DLL と `data/` フォルダは `imagetovector.exe` と同じ場所に置いたままにしてください。
+
+リリースは GitHub Actions（[.github/workflows/release.yml](.github/workflows/release.yml)）が
+`v*` タグの push を契機に macOS / Windows 両方をビルドして自動生成します。
+
 ## 主な機能
 
 - **2 つの変換モード**

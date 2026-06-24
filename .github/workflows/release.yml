@@ -1,0 +1,74 @@
+name: Release
+
+# Build macOS and Windows desktop binaries and attach them to a GitHub Release.
+# Triggered by pushing a version tag (e.g. v1.0.0), or manually.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: '3.41.9'
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: flutter config --enable-macos-desktop
+      - run: flutter pub get
+      - run: flutter build macos --release
+      - name: Zip macOS app
+        run: ditto -c -k --keepParent "build/macos/Build/Products/Release/imagetovector.app" "imagetovector-macos.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imagetovector-macos
+          path: imagetovector-macos.zip
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: flutter config --enable-windows-desktop
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Zip Windows app
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath imagetovector-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imagetovector-windows
+          path: imagetovector-windows.zip
+
+  release:
+    needs: [build-macos, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/imagetovector-macos/imagetovector-macos.zip
+            artifacts/imagetovector-windows/imagetovector-windows.zip
+          generate_release_notes: true
+          body: |
+            ## ダウンロード
+
+            - **macOS**: `imagetovector-macos.zip` を解凍し `imagetovector.app` を実行
+              - 署名なしのため初回は右クリック→「開く」、またはターミナルで
+                `xattr -dr com.apple.quarantine imagetovector.app` を実行してください。
+            - **Windows**: `imagetovector-windows.zip` を解凍し `imagetovector.exe` を実行
+              - フォルダ内の DLL と `data/` フォルダは exe と同じ場所に置いたままにしてください。
