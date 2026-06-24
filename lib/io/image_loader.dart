@@ -19,16 +19,16 @@ RasterImage _fromImage(img.Image im) {
 }
 
 RasterImage loadRasterImage(Uint8List bytes) {
+  final img.Image decoded;
   try {
-    final decoded = img.decodeImage(bytes);
-    if (decoded == null) {
-      throw const FormatException('Unsupported or corrupt image');
-    }
-    return _fromImage(decoded);
+    final d = img.decodeImage(bytes);
+    if (d == null) throw const FormatException('Unsupported or corrupt image');
+    decoded = d;
   } catch (e) {
     if (e is FormatException) rethrow;
     throw FormatException('Unsupported or corrupt image: $e');
   }
+  return _fromImage(decoded);
 }
 
 RasterImage downscale(RasterImage src, int maxDim) {

@@ -14,6 +14,7 @@ void main() {
 
     final raster = loadRasterImage(png);
     expect(raster.width, 2);
+    expect(raster.colorAt(0, 0) >> 24, 0xFF);
     expect(raster.colorAt(0, 0) & 0xFFFFFF, 0xFF0000);
     expect(raster.colorAt(1, 0) & 0xFFFFFF, 0x0000FF);
   });
