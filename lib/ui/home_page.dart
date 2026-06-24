@@ -16,12 +16,20 @@ class HomePage extends StatelessWidget {
   }
 
   Future<void> _save(BuildContext context) async {
-    final svg = state.exportSvg();
-    if (svg == null) return;
-    final ok = await saveSvg(svg);
-    if (ok && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('SVGを保存しました')));
+    try {
+      final svg = state.exportSvg();
+      if (svg == null) return;
+      final ok = await saveSvg(svg);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ok ? 'SVGを保存しました' : '保存をキャンセルしました')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('保存に失敗しました: $e')));
+      }
     }
   }
 
