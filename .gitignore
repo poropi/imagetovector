@@ -2,3 +2,6 @@ build/
 .dart_tool/
 .superpowers/
 .DS_Store
+.idea/
+*.iml
+.flutter-plugins-dependencies
