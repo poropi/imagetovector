@@ -1,30 +1,15 @@
 // lib/ui/preview_pane.dart
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:image/image.dart' as img;
 import '../state/app_state.dart';
 
 class PreviewPane extends StatelessWidget {
   final AppState state;
   const PreviewPane({super.key, required this.state});
 
-  Uint8List? _originalPng() {
-    final r = state.original;
-    if (r == null) return null;
-    final im = img.Image(width: r.width, height: r.height);
-    for (var y = 0; y < r.height; y++) {
-      for (var x = 0; x < r.width; x++) {
-        final c = r.colorAt(x, y);
-        im.setPixelRgb(x, y, (c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF);
-      }
-    }
-    return Uint8List.fromList(img.encodePng(im));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final png = _originalPng();
+    final png = state.originalPng;
     return Row(
       children: [
         Expanded(

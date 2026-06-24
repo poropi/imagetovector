@@ -33,5 +33,24 @@ void main() {
     );
     final result = vectorize(img, params);
     expect(result.pathCount, greaterThanOrEqualTo(2));
+    // pathCount counts paths only (not the background rect), so stays >= 2
+  });
+
+  test('color mode adds background rect to prevent transparent holes from filtered regions', () {
+    // 4x4 image: large red region with a single-pixel blue region in the center.
+    // With minRegionSize=2 the blue pixel is filtered out; without a background
+    // rect that spot would render transparent. The SVG must contain a <rect>.
+    final px = Uint32List(4 * 4);
+    for (var i = 0; i < px.length; i++) {
+      px[i] = 0xFFFF0000; // all red
+    }
+    px[1 * 4 + 1] = 0xFF0000FF; // single blue pixel at (1,1)
+    final img = RasterImage(4, 4, px);
+    const params = VectorizeParams(
+      mode: VectorMode.color, colorCount: 2, smoothness: 0, minRegionSize: 2,
+    );
+    final result = vectorize(img, params);
+    expect(result.svg, contains('<rect'),
+        reason: 'color mode must emit a background rect to fill filtered holes');
   });
 }

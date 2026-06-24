@@ -17,11 +17,16 @@ String buildSvg({
   required int height,
   required List<VectorRegion> regions,
   int? skipColorArgb,
+  int? backgroundArgb,
 }) {
   final sorted = [...regions]..sort((a, b) => b.area - a.area);
   final sb = StringBuffer();
   sb.write('<svg xmlns="http://www.w3.org/2000/svg" '
       'width="$width" height="$height" viewBox="0 0 $width $height">');
+  if (backgroundArgb != null) {
+    sb.write(
+        '<rect x="0" y="0" width="$width" height="$height" fill="${_hex(backgroundArgb)}"/>');
+  }
   for (final r in sorted) {
     if (skipColorArgb != null && r.colorArgb == skipColorArgb) continue;
     final d = StringBuffer();

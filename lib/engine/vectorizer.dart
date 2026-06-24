@@ -21,11 +21,21 @@ VectorizeResult vectorize(RasterImage img, VectorizeParams params) {
   regions = simplifyRegions(regions, params.smoothness);
 
   final skip = params.mode == VectorMode.line ? _whiteArgb : null;
+
+  // In color mode, add an opaque background rect using the largest-area
+  // region's color so that small regions filtered by minRegionSize do not
+  // leave transparent holes.
+  int? backgroundArgb;
+  if (params.mode == VectorMode.color && regions.isNotEmpty) {
+    backgroundArgb = regions.reduce((a, b) => a.area >= b.area ? a : b).colorArgb;
+  }
+
   final svg = buildSvg(
     width: img.width,
     height: img.height,
     regions: regions,
     skipColorArgb: skip,
+    backgroundArgb: backgroundArgb,
   );
 
   final pathCount =

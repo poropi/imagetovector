@@ -31,6 +31,18 @@ RasterImage loadRasterImage(Uint8List bytes) {
   return _fromImage(decoded);
 }
 
+/// Encodes a [RasterImage] to PNG bytes using the `image` package.
+Uint8List encodePng(RasterImage r) {
+  final im = img.Image(width: r.width, height: r.height);
+  for (var y = 0; y < r.height; y++) {
+    for (var x = 0; x < r.width; x++) {
+      final c = r.colorAt(x, y);
+      im.setPixelRgb(x, y, (c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF);
+    }
+  }
+  return Uint8List.fromList(img.encodePng(im));
+}
+
 RasterImage downscale(RasterImage src, int maxDim) {
   if (src.width <= maxDim && src.height <= maxDim) return src;
   final scale = maxDim / (src.width > src.height ? src.width : src.height);

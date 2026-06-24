@@ -10,6 +10,7 @@ class AppState extends ChangeNotifier {
   static const int previewMaxDim = 1024;
 
   RasterImage? _original;
+  Uint8List? _originalPng;
   VectorizeParams _params = const VectorizeParams();
   String? _svg;
   int _pathCount = 0;
@@ -19,6 +20,11 @@ class AppState extends ChangeNotifier {
   Timer? _debounce;
 
   RasterImage? get original => _original;
+
+  /// PNG-encoded bytes of the original image, computed once on load.
+  /// Null when no image is loaded or loading failed.
+  Uint8List? get originalPng => _originalPng;
+
   VectorizeParams get params => _params;
   String? get svg => _svg;
   int get pathCount => _pathCount;
@@ -28,11 +34,13 @@ class AppState extends ChangeNotifier {
   Future<void> loadBytes(Uint8List bytes) async {
     try {
       _original = loadRasterImage(bytes);
+      _originalPng = encodePng(_original!);
       _error = null;
       notifyListeners();
       await regenerate();
     } on FormatException catch (e) {
       _original = null;
+      _originalPng = null;
       _svg = null;
       _error = e.message;
       notifyListeners();

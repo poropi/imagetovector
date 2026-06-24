@@ -22,6 +22,19 @@ void main() {
     expect(state.error, isNull);
   });
 
+  test('originalPng is non-null after successful loadBytes', () async {
+    final state = AppState();
+    await state.loadBytes(_redBluePng());
+    expect(state.originalPng, isNotNull);
+    expect(state.originalPng!.isNotEmpty, isTrue);
+  });
+
+  test('originalPng is null after failed loadBytes', () async {
+    final state = AppState();
+    await state.loadBytes(Uint8List.fromList([9, 9, 9]));
+    expect(state.originalPng, isNull);
+  });
+
   test('loadBytes sets error on garbage and keeps app alive', () async {
     final state = AppState();
     await state.loadBytes(Uint8List.fromList([9, 9, 9]));
