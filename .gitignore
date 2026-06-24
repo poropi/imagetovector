@@ -1,7 +1,49 @@
-build/
-.dart_tool/
-.superpowers/
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
 .DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ / Android Studio
 .idea/
 *.iml
+*.ipr
+*.iws
+
+# VS Code
+.vscode/
+
+# Flutter / Dart / Pub
+.dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+doc/api/
+
+# Symbolication / obfuscation
+app.*.symbols
+app.*.map.json
+
+# macOS (Xcode / CocoaPods)
+**/Flutter/ephemeral/
+**/Pods/
+**/.symlinks/
+**/xcuserdata/
+**/DerivedData/
+**/*.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+
+# Windows
+windows/flutter/ephemeral/
+
+# Project-specific scratch (Superpowers SDD workflow)
+.superpowers/
